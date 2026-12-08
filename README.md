@@ -716,7 +716,7 @@ de falhas sem acessar banco ou abrir portas, execute
 
 # Regras de programação do projeto
 
-Este documento registra as convenções de desenvolvimento que devem ser seguidas neste projeto.
+Esta seção reúne as regras e os padrões de código de `manager` e `manager_main`. As regras específicas de uma aplicação indicam seu nome.
 
 ## Idioma e nomenclatura
 
@@ -724,8 +724,9 @@ Este documento registra as convenções de desenvolvimento que devem ser seguida
 - Escreva nomes de métodos em inglês.
 - Use `camelCase` em nomes de métodos quando a convenção do PHP/framework ao redor pedir esse padrão.
 - Prefira nomes claros para models, controllers e services, sempre alinhados com a entidade de domínio.
-- Crie novos arquivos, classes, métodos, funções e variáveis com nomes em inglês.
-- Em comentários e docblocks, descreva o tipo do dado, o nome do parâmetro e quando houver referência, mantendo a documentação objetiva em inglês.
+- No `manager`, mantenha rótulos e textos visíveis ao usuário em português quando a view atual já estiver em português.
+- No `manager_main`, crie novos arquivos, classes, métodos, funções e variáveis com nomes em inglês.
+- No `manager_main`, em comentários e docblocks, descreva o tipo do dado, o nome do parâmetro e quando houver referência, mantendo a documentação objetiva em inglês.
 - Em novos códigos, documente métodos com comentários de bloco iniciados por `/**`, mantenha cada linha intermediária iniciada por `*` e finalize o bloco com `**/`.
 
 Exemplo recomendado para comentários de métodos:
@@ -738,12 +739,13 @@ Exemplo recomendado para comentários de métodos:
  **/
 ```
 
-- Separe novos métodos e funções com o bloco de comentário padrão do projeto, mantendo uma seção clara antes de cada grupo de responsabilidades.
-- Ao criar variáveis, adicione um comentário explicativo imediatamente acima da declaração, sempre em inglês.
+- No `manager_main`, separe novos métodos e funções com o bloco de comentário padrão do projeto, mantendo uma seção clara antes de cada grupo de responsabilidades.
+- No `manager_main`, ao criar variáveis, adicione um comentário explicativo imediatamente acima da declaração, sempre em inglês.
 
 ## Estrutura PHP
 
 - Mantenha actions de controllers enxutas: valide permissões, leia entradas, chame models/services e escolha a resposta.
+- No `manager`, ao criar novos módulos com listagem, implemente no controller os métodos `exportPdf()` e `exportExcel()` para exportação em PDF e Excel.
 - Coloque escritas no banco e fluxos transacionais em models ou services.
 - Reutilize helpers existentes em `app/Helpers` antes de criar novas lógicas de formatação ou parsing.
 - Use `requirePermission()` ou `requireAnyPermission()` em actions que expõem dados protegidos.
@@ -771,9 +773,11 @@ Exemplo recomendado para comentários de métodos:
 - Escape saídas em views com `htmlspecialchars()` ou com o padrão local de helper `$e()`.
 - Mantenha nomes de campos agrupados por entidade, como `person[name]`, `user[type]`, `emails[0][address]`.
 - Em HTML, mantenha cada elemento em uma única linha e separe os atributos por espaços, sem quebrar cada atributo em linhas separadas.
+- No `manager`, coloque os botões de ação principais de todas as views em uma barra fixa no rodapé da página com a classe `view-actions`. Inclua as views `informations.php` e as views antigas que ainda não têm uma área de ações própria. Mantenha os botões de linha de tabela e de modal e os controles de blocos repetíveis nos respectivos componentes.
 
 ## Regras para SQL
 
+- Use nomes de tabelas em inglês. Em nomes de uma só palavra, use o plural. Em nomes compostos, mantenha a primeira palavra no singular e as restantes no plural, separadas por `_`, como em `product_categories`, `product_images`, `product_stocks_movements` e `financial_operations_payments`.
 - Sempre use prepared statements e placeholders nomeados para valores dinâmicos.
 - Não concatene entradas do usuário diretamente em strings SQL.
 - Use listas explícitas de colunas; evite `SELECT *` em queries usadas por telas ou APIs.
@@ -809,7 +813,6 @@ $addressesStmt->execute(['id' => $id]);
 - Para acesso a banco de dados em tarefas operacionais, debugging e consultas fora da aplicação web, use sempre o MCP do projeto.
 - Não use acesso direto via clientes nativos (`mysql`, `psql`, etc.) quando a operação puder ser feita via MCP.
 - Ao executar o MCP localmente, use sempre PHP na linha de comando (ex.: `php .mcp/server.php` ou `./.mcp/run.sh`).
-- Ao criar tabelas no banco de dados, use nomes sempre em inglês: quando houver uma única palavra, escreva-a no plural; quando houver múltiplas palavras, mantenha a primeira no singular e separe as seguintes por underline, sempre no plural, como `financial_operations_payments`.
 - Envolva fluxos de create/update/delete em múltiplas tabelas com transações.
 - Faça rollback da transação quando qualquer escrita falhar.
 - Mantenha relacionamentos de tenants explícitos por meio de `tenant_users`.
@@ -817,6 +820,8 @@ $addressesStmt->execute(['id' => $id]);
 - Normalize documentos, datas e telefones com helpers existentes antes de persistir.
 
 ## Módulos Tenant Aware e rotinas de exclusão
+
+Os serviços de provisionamento e exclusão citados nesta seção ficam em `manager_main`.
 
 - Antes de concluir qualquer CRUD ou armazenamento persistente, classifique os dados como globais ou Tenant Aware.
 - Todo CRUD Tenant Aware deve incluir, na mesma mudança, cada associação direta ou indireta ao tenant no manifesto e na execução de `app/Services/TenantDeletionService.php`. Inclua registros no banco central, tabelas nas bases `manager_NNNN`, arquivos persistentes, temporários e caches.
@@ -842,6 +847,7 @@ $addressesStmt->execute(['id' => $id]);
 ## Validação e verificação
 
 - Após editar arquivos PHP, execute `php -l` nos arquivos PHP alterados.
+- No `manager`, execute `node --check caminho/do/arquivo.js` para verificar a sintaxe de cada arquivo JavaScript criado ou alterado.
 - Para mudanças em JavaScript, valide o comportamento da tela afetada no navegador quando possível.
 - Atualize versões de cache (`?v={numero}`) ao alterar JS ou CSS específico de view.
 - Prefira verificações manuais focadas no fluxo alterado em vez de testes amplos sem relação com a mudança.
