@@ -1,33 +1,7 @@
-# Instalação do `manager` e do `manager_main` em uma VPS
-
-Este guia cobre a configuração dos dois sistemas numa VPS Linux sem Docker.
-
-- **`manager_main`**: painel central, só para usuários `root`. Também roda o
-  servidor WebSocket do chat (`support-chat`).
-- **`manager`**: sistema dos tenants, para usuários `admin` e `user`.
-- **`manager_assets`**: dependências compartilhadas pelos dois (`vendor/` do
-  Composer, Bootstrap, FullCalendar e as bibliotecas JS). Sem ele, nenhum dos
-  dois sistemas abre.
-
-```text
-Navegador ──HTTPS──► Nginx ──FastCGI──► PHP-FPM ──► MariaDB (manager_main + manager_NNNN)
-             │                                         ▲
-             └──WSS /ws──► support-chat (PHP CLI, 127.0.0.1:8081) ─┘
-```
-
-## Convenções deste guia
-
-- Execute os comandos de configuração do servidor como `root` na VPS.
-- Os exemplos usam `izzidoro.com.br` e `/var/www/izzidoro.com.br/public`.
-  Ajuste o domínio e a pasta conforme o servidor.
-- Gere todas as senhas e segredos com `openssl rand -hex 32`. Valores
-  hexadecimais não precisam de aspas nem de escape em nenhum dos arquivos de
-  configuração abaixo.
-
 Estrutura final no servidor:
 
 ```text
-/var/www/izzidoro.com.br/public/
+/var/www/seudominio.com.br/public/
   manager_assets/   (vendor/, bootstrap/, fullcalendar/, autocomplete/, ...)
   manager_main/     (painel central + app/SupportChat/server.php)
   manager/          (sistema dos tenants)
