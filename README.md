@@ -1,7 +1,6 @@
 # Instalação do `manager` e do `manager_main` em uma VPS
 
-Este guia instala os dois sistemas numa VPS Linux sem Docker, do zero até o
-deploy automático pelo GitHub Actions funcionar de novo:
+Este guia cobre a configuração dos dois sistemas numa VPS Linux sem Docker.
 
 - **`manager_main`**: painel central, só para usuários `root`. Também roda o
   servidor WebSocket do chat (`support-chat`).
@@ -18,12 +17,9 @@ Navegador ──HTTPS──► Nginx ──FastCGI──► PHP-FPM ──► Ma
 
 ## Convenções deste guia
 
-- Os comandos rodam como `root` na VPS, salvo quando o bloco diz "no Mac".
-- Os exemplos usam o domínio e a pasta da produção atual
-  (`izzidoro.com.br` e `/var/www/izzidoro.com.br/public`), porque os scripts de
-  deploy do GitHub têm esse caminho fixo. Se a nova VPS atender outro domínio,
-  troque `izzidoro.com.br` em todos os arquivos deste guia e veja o
-  [passo 11](#11-deploy-automático-github-actions).
+- Execute os comandos de configuração do servidor como `root` na VPS.
+- Os exemplos usam `izzidoro.com.br` e `/var/www/izzidoro.com.br/public`.
+  Ajuste o domínio e a pasta conforme o servidor.
 - Gere todas as senhas e segredos com `openssl rand -hex 32`. Valores
   hexadecimais não precisam de aspas nem de escape em nenhum dos arquivos de
   configuração abaixo.
@@ -51,7 +47,7 @@ IP da VPS antes do passo 9 (HTTPS).
 apt update && apt -y full-upgrade
 timedatectl set-timezone America/Sao_Paulo
 
-apt -y install nginx git curl unzip rsync python3 util-linux \
+apt -y install nginx git curl unzip \
                certbot python3-certbot-nginx ufw unattended-upgrades
 
 ufw allow OpenSSH
@@ -60,10 +56,6 @@ ufw enable
 ```
 
 Não abra a porta `8081`: o chat fica atrás do Nginx, em `/ws`.
-
-`python3`, `rsync`, `curl` e `flock` (pacote `util-linux`) são exigidos pelos
-scripts de deploy do GitHub. Mesmo que você não use o deploy automático agora,
-deixe-os instalados.
 
 ## 2. PHP
 
@@ -205,36 +197,14 @@ php-fpm$PHPV -t && systemctl restart php$PHPV-fpm
 Sempre que mudar `/etc/manager/manager.env`, gere o `zz-manager-env.conf` de
 novo e reinicie o PHP-FPM e o `support-chat` (passo 8).
 
-> Alternativa: editar o bloco `production` dos dois `Config.php` direto no
-> servidor. O deploy nunca sobrescreve esse arquivo. Nesse caso, mantenha os
-> dois arquivos iguais e não use as variáveis acima.
+> Como alternativa às variáveis de ambiente, configure o bloco `production`
+> nos dois arquivos `app/Core/Config.php` com valores consistentes.
 
 ## 5. Código e pastas
 
-Crie a raiz:
-
-```sh
-mkdir -p /var/www/izzidoro.com.br/public
-```
-
-**No Mac**, envie os três repositórios usando as mesmas exclusões do deploy
-automático. Assim, a cópia inicial fica igual ao que o GitHub Actions vai
-publicar depois.
-
-```sh
-cd /Users/douglascosta/Documents/Docker/src
-VPS=root@IP_DA_NOVA_VPS
-DEST=/var/www/izzidoro.com.br/public
-
-for app in manager_assets manager_main manager; do
-  rsync -az --exclude-from="$app/.github/deploy/rsync-excludes" "$app/" "$VPS:$DEST/$app/"
-done
-
-# O Config.php fica fora do deploy, então vai uma única vez.
-# Com as variáveis do passo 4, os padrões escritos nele não são usados.
-scp manager_main/app/Core/Config.php "$VPS:$DEST/manager_main/app/Core/Config.php"
-scp manager/app/Core/Config.php      "$VPS:$DEST/manager/app/Core/Config.php"
-```
+Os passos abaixo pressupõem que `manager`, `manager_main` e `manager_assets`
+já estejam disponíveis lado a lado na raiz indicada, com o `app/Core/Config.php`
+de cada aplicação e o `manager_main/public/database/tenant_template.sql`.
 
 Não é preciso rodar o Composer na VPS. O `manager_assets/vendor/` já vem
 versionado no repositório. Só rode `composer install --no-dev
@@ -292,7 +262,7 @@ tar czf /root/manager-files-$(date +%F-%H%M).tar.gz \
   manager/public/tenant_files manager_main/storage manager_main/public/zip_code_crawler_*
 ```
 
-Copie os dois arquivos para a nova VPS (por exemplo, `scp -3` a partir do Mac).
+Disponibilize os dois backups no diretório `/root/` da nova VPS antes da restauração.
 
 **Na nova VPS:**
 
@@ -315,15 +285,8 @@ dados**, inclusive usuários, pessoas e conversas. O `manager_main.sql` começa
 com `DROP DATABASE IF EXISTS manager_main`, então nunca rode esse arquivo num
 servidor que já tenha dados.
 
-Essa pasta não vai pelo deploy. Envie **do Mac**:
-
-```sh
-scp manager_main/public/database/manager_main.sql \
-    manager_main/public/database/manager_0001.sql \
-    "$VPS:/root/"
-```
-
-Envie também os demais `manager_NNNN.sql` que aparecerem na tabela `tenants`.
+Antes da importação, disponibilize em `/root/` os dumps `manager_main.sql`
+e `manager_NNNN.sql` para cada banco de tenant a restaurar.
 
 **Na VPS:**
 
@@ -360,8 +323,7 @@ Na Opção A valem os usuários e as senhas que já existem na produção atual.
 
 ### Nas duas opções: migrations
 
-Ninguém aplica as migrations automaticamente: nem o deploy, nem o sistema.
-Elas ficam em `manager_main/public/database/migrations/`:
+Aplique as migrations manualmente a partir de `manager_main/public/database/migrations/`.
 
 - As migrations de tenant (`0.0.N_*.sql`) rodam em cada `manager_NNNN` e são
   registradas em `schema_versions`. Compare
@@ -558,44 +520,14 @@ Se algo der 500, leia o log:
 tail -n 50 /var/log/nginx/izzidoro.com.br.error.log
 ```
 
-## 11. Deploy automático (GitHub Actions)
+## 11. Manutenção após atualizações
 
-Os três repositórios (`manager`, `manager_main`, `manager_assets`) têm um
-workflow que publica cada push na `main` por SSH e `rsync`. Para apontá-los
-para a nova VPS:
-
-1. Autorize a chave pública de deploy (`~/.ssh/github_deploy.pub`, do Mac) em
-   `/root/.ssh/authorized_keys` na VPS.
-2. Em cada repositório, em **Settings › Secrets and variables › Actions**,
-   atualize `SSH_HOST` com o IP novo. Revise também `SSH_USER`, `SSH_PORT` e
-   `SSH_PRIVATE_KEY`.
-3. Atualize `.github/deploy/known_hosts` nos três repositórios com a chave de
-   host da VPS nova:
-
-   ```sh
-   # no Mac
-   ssh-keyscan -t ed25519 IP_DA_NOVA_VPS
-   # na VPS, confira se a impressão digital bate:
-   ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-   ```
-
-4. Se o domínio ou a pasta mudarem, edite nos três repositórios os caminhos e
-   a URL fixos em `.github/scripts/deploy.sh`, `.github/scripts/apply-deploy.sh`
-   (destino, URL do health check e `--resolve`) e
-   `.github/scripts/validate-deploy.py` (`PUBLIC_ROOT`).
-5. Rode o workflow manualmente uma vez (**Actions › Run workflow**) e confira o
-   health check.
-
-O que o deploy **não** faz, e precisa ser feito à mão quando a versão pedir:
-
-- aplicar migrations de banco (passo 6);
-- reiniciar o chat. Depois de qualquer mudança em
-  `manager_main/app/SupportChat/`, rode `systemctl restart support-chat`;
-- sincronizar as permissões de telas novas pelo `manager_main` (tela de
-  permissões, que chama `PermissionController::sync()`);
-- reiniciar o Nginx ou o PHP-FPM;
-- publicar `manager_assets` junto com os sistemas (cada repositório tem o seu
-  workflow).
+- Aplique as migrations de banco exigidas pela versão, conforme o passo 6.
+- Após alterações em `manager_main/app/SupportChat/`, reinicie o chat com
+  `systemctl restart support-chat`.
+- Sincronize as permissões de telas novas pelo painel de permissões do
+  `manager_main`, que chama `PermissionController::sync()`.
+- Se a configuração do Nginx ou do PHP-FPM mudou, recarregue o serviço afetado.
 
 ## 12. Backup e manutenção
 
@@ -627,7 +559,7 @@ Onde olhar quando algo falhar:
 | Erros de PHP e 500 | `/var/log/nginx/izzidoro.com.br.error.log` |
 | PHP-FPM | `journalctl -u php*-fpm` e `/var/log/php*-fpm.log` |
 | Chat | `journalctl -u support-chat` |
-| Backups do deploy | `/var/backups/manager`, `/var/backups/manager_main`, `/var/backups/manager_assets` |
+| Backups de publicações anteriores | `/var/backups/manager`, `/var/backups/manager_main`, `/var/backups/manager_assets` |
 
 ---
 
@@ -650,11 +582,6 @@ Manager System
 
 - Apenas para usuários root;
 - Este é a administração para todos os outros sistemas.
-
-## Deploy
-
-See [docs/deployment.md](docs/deployment.md) for the GitHub Actions workflow,
-repository secrets, production prerequisites, and deployment verification.
 
 ## Dependências compartilhadas
 
@@ -679,13 +606,13 @@ Os dois arquivos `Config.php` mantêm os mesmos blocos de configuração, separa
 
 No bloco `docker`, o banco usa o host `mariadb`, o usuário `manager_app` e as credenciais locais existentes. Em `production`, mantém o host `127.0.0.1`, o usuário `root` e as credenciais já configuradas. O chat de `manager_main` usa `127.0.0.1` como padrão nos dois ambientes; no Compose, o serviço de chat define `SUPPORT_CHAT_WS_HOST=0.0.0.0` para receber conexões pela porta publicada. Todas as constantes `DB_HOST`, `DB_PORT`, `DB_DATABASE_MANAGER`, `DB_USERNAME`, `DB_PASSWORD`, `DB_CHARSET`, `SUPPORT_CHAT_SECRET`, `SUPPORT_CHAT_WS_HOST` e `SUPPORT_CHAT_WS_PORT` podem ser substituídas por variáveis de ambiente com os mesmos nomes, lidas por `getenv()`. Mantenha os valores consistentes entre `manager`, `manager_main` e o processo do chat.
 
-Defina as variáveis no ambiente do PHP-FPM e dos processos CLI; este arquivo não carrega `.env` automaticamente. Se preferir editar os padrões no próprio `Config.php`, mantenha os dois arquivos sincronizados. O deploy atual preserva os `Config.php` da VPS, portanto esta atualização precisa ser copiada para eles separadamente.
+Defina as variáveis no ambiente do PHP-FPM e dos processos CLI; este arquivo não carrega `.env` automaticamente. Se preferir editar os padrões no próprio `Config.php`, mantenha os dois arquivos sincronizados.
 
 ## Valores de configuração por tenant
 
 `max_online_users` mantém o padrão `1` e a regra `{"min":1}`, permitindo limites maiores por tenant. O model trata a antiga regra `{"min":1,"max":1}` como `{"min":1}` tanto no formulário quanto no salvamento, sem alterar o catálogo. Outras regras e limites superiores personalizados são preservados. Assim, a atualização do código também corrige bases existentes que ainda não receberam a migração.
 
-Para remover permanentemente o antigo teto do catálogo, aplique `public/database/migrations/manager_main_max_online_users_validation.sql` na base central `manager_main`. A migração preserva outras regras e limites superiores personalizados, não altera os valores já salvos dos tenants e pode ser reaplicada. O deploy não publica nem executa essa migração automaticamente.
+Para remover permanentemente o antigo teto do catálogo, aplique `public/database/migrations/manager_main_max_online_users_validation.sql` na base central `manager_main`. A migração preserva outras regras e limites superiores personalizados, não altera os valores já salvos dos tenants e pode ser reaplicada.
 
 Números fora dos limites configurados são rejeitados com uma mensagem de validação; o salvamento não os reduz silenciosamente. O formulário aplica os mesmos limites `min` e `max` do cadastro.
 
@@ -710,8 +637,7 @@ pode ocorrer depois de o banco ter confirmado a gravação. Erros SQL que não
 indicam desconexão continuam sendo tratados sem encerrar o processo.
 
 Depois de atualizar o código na VPS, execute `systemctl restart support-chat`.
-O deploy dos arquivos por si só não recarrega o daemon. Para verificar o tratamento
-de falhas sem acessar banco ou abrir portas, execute
+Para verificar o tratamento de falhas sem acessar banco ou abrir portas, execute
 `php tests/support_chat_database_failure_test.php` na pasta `manager_main`.
 
 # Regras de programação do projeto
