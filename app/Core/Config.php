@@ -35,29 +35,43 @@
         'production' => [
             'DB_HOST' => '127.0.0.1',
             'DB_USERNAME' => 'root',
-            'DB_PASSWORD' => 'SUA_SENHA',
+            'DB_PASSWORD' => '62a3d3053e58b1c070f32295b4f645a1b6462b108b54b833447ba7c2f10ef5bb',
             'SUPPORT_CHAT_WS_HOST' => '127.0.0.1',
         ],
         'docker' => [
             'DB_HOST' => 'mariadb',
             'DB_USERNAME' => 'manager_app',
-            'DB_PASSWORD' => 'SUA_SENHA_EM_FORMA_DE_HASH',
+            'DB_PASSWORD' => '9ffce7b667303e3b544b4150b84eb5bf5b2ed74a19cd1e303a7cb9b2f9f36f82',
             'SUPPORT_CHAT_WS_HOST' => '127.0.0.1',
         ],
     ];
 
-    /** Shared defaults; every setting can be overridden by its environment variable. **/
     $settings = array_merge([
         'DB_PORT' => '3306',
         'DB_DATABASE_MANAGER' => 'manager_main',
         'DB_CHARSET' => 'utf8mb4',
-        'SUPPORT_CHAT_SECRET' => 'SEU_CHAT_SECRET',
+        'SUPPORT_CHAT_SECRET' => 'fcbaf020a6527abf9335aee513989c8615454ce01594034f6ed40390b4a366c1',
         'SUPPORT_CHAT_WS_PORT' => '8081',
     ], $environmentDefaults[$environment]);
 
+    $dockerSecretFiles = $environment === 'docker' ? [
+        'DB_PASSWORD' => '/run/secrets/mariadb-app-password',
+        'SUPPORT_CHAT_SECRET' => '/run/secrets/support-chat-secret',
+    ] : [];
+
     foreach ($settings as $name => $default) {
+        $secretFile = $dockerSecretFiles[$name] ?? null;
+        if ($secretFile !== null && is_file($secretFile)) {
+            $secret = file_get_contents($secretFile);
+            $value = $secret === false ? '' : rtrim($secret, "\n");
+            if ($value === '') {
+                throw new RuntimeException("Docker secret {$secretFile} is empty or unreadable.");
+            }
+        } else {
+            $value = $readEnvironment($name, $default);
+        }
+
         /** Preserve the WebSocket port's integer type used by the chat server. **/
-        $value = $readEnvironment($name, $default);
         define($name, $name === 'SUPPORT_CHAT_WS_PORT' ? (int) $value : $value);
     }
 })();
