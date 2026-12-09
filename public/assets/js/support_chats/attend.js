@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     input: document.getElementById("supportAdminMessageInput"),
     sendButton: document.getElementById("supportAdminSendButton"),
     closeButton: document.getElementById("supportAdminCloseButton"),
+    call: document.getElementById("supportAdminCall"),
     reopenButton: document.getElementById("supportAdminReopenButton"),
     assignButton: document.getElementById("supportAdminAssignButton"),
     attendantSelect: document.getElementById("supportAdminAttendantSelect"),
@@ -135,8 +136,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateActionStates() {
-    const hasChat = Boolean(state.currentChat && state.currentChat.chat);
-    const isClosed = !hasChat || state.currentChat.chat.status === "closed";
+    const chat = state.currentChat?.chat;
+    const hasChat = Boolean(chat);
+    const isClosed = !hasChat || chat.status === "closed";
+    const userId = Number(state.bootstrap?.currentUser?.id || 0);
+    const canCall = chat?.status === "open" && userId > 0
+      && Number(chat.attendant_user_id) === userId && Number(chat.customer_user_id) !== userId;
+    elements.call.hidden = !canCall;
+    elements.call.dataset.voiceCallChatId = canCall ? String(chat.id) : "";
 
     elements.closeButton.disabled = !hasChat || isClosed || !state.socketAuthenticated;
     elements.reopenButton.hidden = !hasChat || !isClosed;

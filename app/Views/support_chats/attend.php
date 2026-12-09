@@ -49,6 +49,9 @@
           <p id="supportAdminChatMeta" class="text-muted mb-0">Nenhum atendimento carregado.</p>
         </div>
         <div class="support-admin-actions">
+          <button class="btn btn-outline-primary btn-sm" id="supportAdminCall" type="button" data-voice-call-channel="support" hidden>
+            <i class="bi bi-telephone" aria-hidden="true"></i> Ligar
+          </button>
           <select id="supportAdminAttendantSelect" class="form-select form-select-sm" disabled>
             <option value="">Selecionar atendente</option>
           </select>
@@ -106,4 +109,4 @@
 </div>
 
 <script src="/manager_assets/autocomplete/autocomplete.js?v=4"></script>
-<script src="<?= url('assets/js/support_chats/attend.js?v=6'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/attend.js?v=7'); ?>"></script>

@@ -20,6 +20,28 @@ DROP DATABASE IF EXISTS `manager_main`;
 CREATE DATABASE IF NOT EXISTS `manager_main` /*!40100 DEFAULT CHARACTER SET utf8mb3 COLLATE utf8mb3_uca1400_ai_ci */;
 USE `manager_main`;
 
+-- Dumping structure for table manager_main.chat_audio_sessions
+CREATE TABLE IF NOT EXISTS chat_audio_sessions (
+    id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    channel ENUM('support', 'internal') NOT NULL,
+    chat_id INT NOT NULL,
+    tenant_id INT NOT NULL,
+    caller_id INT NOT NULL,
+    callee_id INT NOT NULL,
+    caller_client CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    callee_client CHAR(64) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+    state ENUM('ringing', 'active', 'declined', 'ended') NOT NULL,
+    offer_sdp TEXT DEFAULT NULL,
+    answer_sdp TEXT DEFAULT NULL,
+    caller_until DATETIME DEFAULT NULL,
+    callee_until DATETIME DEFAULT NULL,
+    expires_at DATETIME NOT NULL,
+    PRIMARY KEY (id),
+    KEY idx_chat_audio_caller (caller_id, expires_at),
+    KEY idx_chat_audio_callee (callee_id, expires_at),
+    KEY idx_chat_audio_expiry (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Dumping structure for table manager_main.addresses
 CREATE TABLE IF NOT EXISTS `addresses` (
   `id` int(11) NOT NULL AUTO_INCREMENT,

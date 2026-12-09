@@ -47,6 +47,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
   <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
   <?php if ($supportChatNotificationsEnabled): ?>
     <link rel="stylesheet" href="<?= url('assets/css/support_chats/notifications.css?v=1'); ?>">
+    <link rel="stylesheet" href="/manager_assets/helpers/voice-call.css?v=1">
   <?php endif; ?>
   <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/images/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/images/favicon-32x32.png">
@@ -437,6 +438,12 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
   <?php endif; ?>
   <?php if ($supportChatNotificationsEnabled): ?>
     <script src="<?= url('assets/js/support_chats/notifications.js?v=3'); ?>"></script>
+    <?php
+    $voiceCallSession = 'manager_main';
+    $voiceCallTenantId = null;
+    $voiceCallAssets = getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets';
+    require $voiceCallAssets . '/voice_call/panel.php';
+    ?>
   <?php endif; ?>
 </body>
 </html>
