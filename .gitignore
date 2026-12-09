@@ -1,4 +1,5 @@
 .vscode
 .mcp
 /vendor/
+/tests/
 .DS_Store
