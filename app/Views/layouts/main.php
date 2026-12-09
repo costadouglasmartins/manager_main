@@ -43,7 +43,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
   </script>
   <link rel="stylesheet" href="/manager_assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/manager_assets/bootstrap/images/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="<?= url('assets/css/main.css?v=13'); ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/main.css?v=14'); ?>">
   <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
   <?php if ($supportChatNotificationsEnabled): ?>
     <link rel="stylesheet" href="<?= url('assets/css/support_chats/notifications.css?v=1'); ?>">
@@ -56,7 +56,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
 </head>
 <body class="app-shell">
   
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm app-navbar">
+  <nav class="navbar navbar-expand-lg fixed-top shadow-sm app-navbar">
     <div class="container-fluid">
       <a class="navbar-brand d-flex align-items-center" href="<?= url('/'); ?>">
         <!--<i class="bi bi-boxes me-2"></i>-->
