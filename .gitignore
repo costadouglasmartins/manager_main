@@ -1,5 +1,7 @@
 .vscode
 .mcp
 /vendor/
-/tests/
+/tests/*
+!/tests/person_create_test.php
+!/tests/people_create_submit_test.js
 .DS_Store

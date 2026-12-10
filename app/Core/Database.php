@@ -96,9 +96,16 @@ class Database
 			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 		];
 
-		if ($allowMultiStatements && defined('PDO::MYSQL_ATTR_MULTI_STATEMENTS'))
+		if ($allowMultiStatements)
 			{
-			$options[PDO::MYSQL_ATTR_MULTI_STATEMENTS] = true;
+			// PHP 8.5 deprecates driver constants on PDO; preserve support for PHP < 8.4.
+			$attribute = defined('Pdo\\Mysql::ATTR_MULTI_STATEMENTS')
+				? 'Pdo\\Mysql::ATTR_MULTI_STATEMENTS'
+				: 'PDO::MYSQL_ATTR_MULTI_STATEMENTS';
+			if (defined($attribute))
+				{
+				$options[constant($attribute)] = true;
+				}
 			}
 
 		try

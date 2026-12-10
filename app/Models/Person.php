@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Core\Model;
+use App\Core\ValidationException;
 use App\Services\TenantProvisioner;
 use PDO;
 
@@ -160,12 +161,12 @@ class Person extends Model
 
 		if (!in_array($tenantMode, ['none', 'new'], true))
 			{
-			throw new \InvalidArgumentException('Modo de tenant inválido.');
+			throw new ValidationException('tenant[mode]', 'Modo de tenant inválido.');
 			}
 
 		if ($userType === 'root' && $tenantMode !== 'none')
 			{
-			throw new \InvalidArgumentException('Usuário Root não pode ser associado a tenant.');
+			throw new ValidationException('tenant[mode]', 'Usuário Root não pode ser associado a tenant.');
 			}
 
 		try
@@ -174,9 +175,9 @@ class Person extends Model
 
 			// Insert the base person record and normalize the date/document fields.
 			$sqlPerson = "INSERT INTO people
-                        (`name`, `fantasy`, `type`, `document`, `active`, `birthdate`, `created`, `modified`)
+                        (`name`, `fantasy`, `type`, `role`, `document`, `active`, `birthdate`, `created`, `modified`)
                       VALUES
-                        (:name, :fantasy, :type, :document, :active, :birthdate, :created, :modified)";
+                        (:name, :fantasy, :type, :role, :document, :active, :birthdate, :created, :modified)";
 
 			$birthdate = (!empty($data['person']['birthdate'])) ? dateBrToUs($data['person']['birthdate']) : null;
 
@@ -185,6 +186,7 @@ class Person extends Model
 				'name'      => $data['person']['name'],
 				'fantasy'   => $data['person']['fantasy'] ?? '',
 				'type'      => $data['person']['type'],
+				'role'      => 'user',
 				'document'  => $document,
 				'active'    => intval($data['person']['active'] ?? 1),
 				'birthdate' => $birthdate,
@@ -352,7 +354,7 @@ class Person extends Model
 				'tenant_id' => $tenantId,
 			];
 			}
-		catch (\Exception $e)
+		catch (\Throwable $e)
 			{
 			if ($this->db->inTransaction())
 				{
@@ -525,13 +527,13 @@ class Person extends Model
 		$document = onlyAlphanumeric($data['person']['document'] ?? '');
 		if ($document !== '' && $this->documentExists($document))
 			{
-			throw new \InvalidArgumentException('Este documento já está cadastrado.');
+			throw new ValidationException('person[document]', 'Este documento já está cadastrado.');
 			}
 
 		$username = trim((string) ($data['user']['username'] ?? ''));
 		if ($username !== '' && $this->usernameExists($username))
 			{
-			throw new \InvalidArgumentException('Este nome de usuário já está cadastrado.');
+			throw new ValidationException('user[username]', 'Este nome de usuário já está cadastrado.');
 			}
 
 		if (!empty($data['phones']) && is_array($data['phones']))
@@ -539,7 +541,7 @@ class Person extends Model
 			$data['phones'] = $this->regroupFormArray($data['phones']);
 			$seenPhoneNumbers = [];
 
-			foreach ($data['phones'] as $phone)
+			foreach ($data['phones'] as $index => $phone)
 				{
 				if (!is_array($phone))
 					{
@@ -552,11 +554,11 @@ class Person extends Model
 					}
 				if (isset($seenPhoneNumbers[$phoneNumber]))
 					{
-					throw new \InvalidArgumentException('Este telefone foi informado mais de uma vez.');
+					throw new ValidationException("phones[{$index}][number]", 'Este telefone foi informado mais de uma vez.');
 					}
 				if ($this->phoneNumberExists($phoneNumber))
 					{
-					throw new \InvalidArgumentException('Este telefone já está cadastrado.');
+					throw new ValidationException("phones[{$index}][number]", 'Este telefone já está cadastrado.');
 					}
 				$seenPhoneNumbers[$phoneNumber] = true;
 				}
@@ -567,7 +569,7 @@ class Person extends Model
 			$data['emails'] = $this->regroupFormArray($data['emails']);
 			$seenEmails = [];
 
-			foreach ($data['emails'] as $email)
+			foreach ($data['emails'] as $index => $email)
 				{
 				if (!is_array($email))
 					{
@@ -580,11 +582,11 @@ class Person extends Model
 					}
 				if (isset($seenEmails[$emailAddress]))
 					{
-					throw new \InvalidArgumentException('Este e-mail foi informado mais de uma vez.');
+					throw new ValidationException("emails[{$index}][address]", 'Este e-mail foi informado mais de uma vez.');
 					}
 				if ($this->emailExists($emailAddress))
 					{
-					throw new \InvalidArgumentException('Este e-mail já está cadastrado.');
+					throw new ValidationException("emails[{$index}][address]", 'Este e-mail já está cadastrado.');
 					}
 				$seenEmails[$emailAddress] = true;
 				}

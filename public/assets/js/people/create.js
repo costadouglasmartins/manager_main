@@ -20,7 +20,7 @@
 		];
 
 		let currentStep = 1;
-		let isSubmittingAfterAsyncValidation = false;
+		let isSubmitting = false;
 
 		const stepTitle    = document.getElementById("stepTitle");
 		const stepSubtitle = document.getElementById("stepSubtitle");
@@ -750,12 +750,12 @@
 					}
 			}
 
-		function ensureDynamicRows(fieldNames, prefix, addRowFn)
+		function ensureDynamicRows(fieldNames, prefix, container, addRowFn)
 			{
-				let maxIndex = -1;
+				const indexes = new Set();
 				fieldNames.forEach(function (name)
 					{
-						const match = name.match(new RegExp("^" + prefix + "\\\\[(\\\\d+)\\\\]"));
+						const match = name.match(new RegExp("^" + prefix + "\\[(\\d+)\\]"));
 						if (!match)
 							{
 								return;
@@ -763,15 +763,12 @@
 						const idx = parseInt(match[1], 10);
 						if (!Number.isNaN(idx))
 							{
-								maxIndex = Math.max(maxIndex, idx);
+								indexes.add(idx);
 							}
 					});
 
-				const requiredCount = maxIndex + 1;
-				for (let i = 1; i < requiredCount; i += 1)
-					{
-						addRowFn();
-					}
+				container.replaceChildren();
+				Array.from(indexes).sort((a, b) => a - b).forEach(addRowFn);
 			}
 
 		function restoreFormState()
@@ -810,9 +807,9 @@
 					}
 
 				const fieldNames = Object.keys(state.fields);
-				ensureDynamicRows(fieldNames, "addresses", addAddressRow);
-				ensureDynamicRows(fieldNames, "phones", addPhoneRow);
-				ensureDynamicRows(fieldNames, "emails", addEmailRow);
+				ensureDynamicRows(fieldNames, "addresses", addressesContainer, addAddressRow);
+				ensureDynamicRows(fieldNames, "phones", phonesContainer, addPhoneRow);
+				ensureDynamicRows(fieldNames, "emails", emailsContainer, addEmailRow);
 
 				fieldNames.forEach(function (name)
 					{
@@ -839,7 +836,10 @@
 							});
 					});
 
-				updateTenantPanels(true);
+				lastSuggestedUsername = buildUsernameSuggestion(personName.value);
+				usernameEditedManually = userUsername.value !== "" && userUsername.value !== lastSuggestedUsername;
+				fantasyEditedManually = personFantasy.value !== "" && personFantasy.value !== personName.value;
+				updateTenantPanels(false);
 
 				const targetStep = Math.min(TOTAL_STEPS, Math.max(1, parseInt(state.currentStep, 10) || 1));
 				showStep(targetStep);
@@ -1925,7 +1925,7 @@
 		// -----------------------------------------------------------------------
 		// Alerta inline simples
 		// -----------------------------------------------------------------------
-		function showAlert(msg)
+		function showAlert(msg, persistent = false)
 			{
 				const section = form.querySelector('section[data-step="' + currentStep + '"]');
 				if (!section)
@@ -1945,6 +1945,11 @@
 
 				alertEl.textContent = msg;
 				alertEl.classList.remove("d-none");
+
+				if (persistent)
+					{
+						return;
+					}
 
 				setTimeout(() =>
 					{
@@ -1987,9 +1992,10 @@
 		// -----------------------------------------------------------------------
 		// Adicionar linhas dinâmicas
 		// -----------------------------------------------------------------------
-		function addAddressRow()
+		function addAddressRow(index = addressCounter)
 			{
-				const idx = addressCounter++;
+				const idx = index;
+				addressCounter = Math.max(addressCounter, idx + 1);
 				const node = addressTemplate.content.cloneNode(true);
 				node.querySelectorAll("[name]").forEach(function (el)
 					{
@@ -2009,9 +2015,10 @@
 					}
 			}
 
-		function addPhoneRow()
+		function addPhoneRow(index = phoneCounter)
 			{
-				const idx = phoneCounter++;
+				const idx = index;
+				phoneCounter = Math.max(phoneCounter, idx + 1);
 				const node = phoneTemplate.content.cloneNode(true);
 				node.querySelectorAll("[name]").forEach(function (el)
 					{
@@ -2020,9 +2027,10 @@
 				phonesContainer.appendChild(node);
 			}
 
-		function addEmailRow()
+		function addEmailRow(index = emailCounter)
 			{
-				const idx = emailCounter++;
+				const idx = index;
+				emailCounter = Math.max(emailCounter, idx + 1);
 				const node = emailTemplate.content.cloneNode(true);
 				node.querySelectorAll("[name]").forEach(function (el)
 					{
@@ -2166,6 +2174,7 @@
 				if (block)
 					{
 						block.remove();
+						saveFormState();
 					}
 			});
 
@@ -2175,16 +2184,19 @@
 		btnAddAddress.addEventListener("click", function ()
 			{
 				addAddressRow();
+				saveFormState();
 			});
 
 		btnAddPhone.addEventListener("click", function ()
 			{
 				addPhoneRow();
+				saveFormState();
 			});
 
 		btnAddEmail.addEventListener("click", function ()
 			{
 				addEmailRow();
+				saveFormState();
 			});
 
 		// -----------------------------------------------------------------------
@@ -2200,6 +2212,7 @@
 							{
 								form.classList.remove("was-validated");
 								showStep(to);
+								saveFormState();
 								return;
 							}
 
@@ -2211,6 +2224,7 @@
 									{
 										buildReview();
 									}
+								saveFormState();
 							}
 					});
 			});
@@ -2247,61 +2261,124 @@
 		// -----------------------------------------------------------------------
 		// Submissão final
 		// -----------------------------------------------------------------------
+		function focusFirstInvalidControl()
+			{
+				const invalid = form.querySelector(":invalid");
+				const section = invalid ? invalid.closest("section[data-step]") : null;
+				if (section)
+					{
+						showStep(Number(section.dataset.step));
+						window.requestAnimationFrame(() => invalid.focus());
+					}
+				form.classList.add("was-validated");
+			}
+
+		function showSubmitError(payload)
+			{
+				Object.entries(payload.errors || {}).forEach(function ([name, message])
+					{
+						const el = form.elements.namedItem(name);
+						if (el && typeof el.setCustomValidity === "function")
+							{
+								getDefaultFieldFeedback(el);
+								el.setCustomValidity(message);
+								el.dataset.serverError = "1";
+								setFieldFeedback(el, message);
+							}
+					});
+				focusFirstInvalidControl();
+				showAlert(payload.message || "Não foi possível cadastrar a pessoa. Tente novamente.", true);
+			}
+
+		function clearServerError(e)
+			{
+				const el = e.target;
+				if (el.dataset && el.dataset.serverError)
+					{
+						el.setCustomValidity("");
+						delete el.dataset.serverError;
+						resetFieldFeedback(el);
+					}
+			}
+
+		form.addEventListener("input", clearServerError, true);
+		form.addEventListener("change", clearServerError, true);
+
 		form.addEventListener("submit", async function (e)
 			{
-				if (isSubmittingAfterAsyncValidation)
-					{
-						clearFormState();
-						return;
-					}
-
 				e.preventDefault();
 				e.stopPropagation();
-
-				const documentIsAvailable = await validatePersonDocumentAvailability(true);
-				if (!documentIsAvailable)
+				if (isSubmitting)
 					{
-						showStep(1);
-						form.classList.add("was-validated");
-						showAlert("Verifique o documento informado.");
 						return;
 					}
 
-				const usernameIsAvailable = await validateUniqueFieldAvailability(userUsername, usernameUniqueConfig, true);
-				if (!usernameIsAvailable)
+				isSubmitting = true;
+				btnSubmit.disabled = true;
+				form.setAttribute("aria-busy", "true");
+				saveFormState();
+				try
 					{
-						showStep(2);
-						form.classList.add("was-validated");
-						showAlert("Verifique o nome de usuário informado.");
-						return;
-					}
 
-				const phoneNumbersAreAvailable = await validateUniqueFieldList(getPhoneNumberFields(), phoneNumberUniqueConfig, true);
-				const emailsAreAvailable = await validateUniqueFieldList(getEmailAddressFields(), emailUniqueConfig, true);
-				if (!phoneNumbersAreAvailable || !emailsAreAvailable)
-					{
-						showStep(5);
-						form.classList.add("was-validated");
-						showAlert("Verifique os contatos informados.");
-						return;
-					}
+						const documentIsAvailable = await validatePersonDocumentAvailability(true);
+						if (!documentIsAvailable)
+							{
+								showStep(1);
+								form.classList.add("was-validated");
+								showAlert("Verifique o documento informado.");
+								return;
+							}
 
-				if (!form.checkValidity())
-					{
-						form.classList.add("was-validated");
-						return;
-					}
+						const usernameIsAvailable = await validateUniqueFieldAvailability(userUsername, usernameUniqueConfig, true);
+						if (!usernameIsAvailable)
+							{
+								showStep(2);
+								form.classList.add("was-validated");
+								showAlert("Verifique o nome de usuário informado.");
+								return;
+							}
 
-				// Formulário válido — submit nativo
-				clearFormState();
-				isSubmittingAfterAsyncValidation = true;
-				if (typeof form.requestSubmit === "function")
-					{
-						form.requestSubmit();
+						const phoneNumbersAreAvailable = await validateUniqueFieldList(getPhoneNumberFields(), phoneNumberUniqueConfig, true);
+						const emailsAreAvailable = await validateUniqueFieldList(getEmailAddressFields(), emailUniqueConfig, true);
+						if (!phoneNumbersAreAvailable || !emailsAreAvailable)
+							{
+								showStep(5);
+								form.classList.add("was-validated");
+								showAlert("Verifique os contatos informados.");
+								return;
+							}
+
+						if (!form.checkValidity())
+							{
+								focusFirstInvalidControl();
+								return;
+							}
+
+						const response = await fetch(form.action, {
+							method: "POST",
+							body: new FormData(form),
+							credentials: "same-origin",
+							headers: {"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"}
+						});
+						const payload = await response.json();
+						if (!response.ok || payload.success !== true)
+							{
+								showSubmitError(payload);
+								return;
+							}
+
+						clearFormState();
+						window.location.assign(payload.redirect);
 					}
-				else
+				catch (_err)
 					{
-						form.submit();
+						showAlert("Não foi possível confirmar o cadastro. Seus dados foram mantidos. Verifique a conexão e tente novamente.", true);
+					}
+				finally
+					{
+						isSubmitting = false;
+						btnSubmit.disabled = false;
+						form.removeAttribute("aria-busy");
 					}
 			});
 

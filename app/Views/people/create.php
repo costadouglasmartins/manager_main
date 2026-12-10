@@ -464,5 +464,5 @@
 	const PERSON_PHONE_NUMBER_EXISTS_URL = "<?= url('person/phoneNumberExists'); ?>";
 	const PERSON_EMAIL_EXISTS_URL        = "<?= url('person/emailExists'); ?>";
 </script>
-<script src="<?= url('assets/js/people/create.js?v=19'); ?>"></script>
+<script src="<?= url('assets/js/people/create.js?v=20'); ?>"></script>
 <script src="/manager_assets/masks/masks.js?v=7"></script>

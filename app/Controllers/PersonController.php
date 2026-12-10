@@ -367,6 +367,10 @@ class PersonController extends Controller
 			{
 			$person->create($_POST);
 			setFlashMessage('success', 'Pessoa cadastrada com sucesso.');
+			if ($this->wantsJson())
+				{
+				$this->json(['success' => true, 'redirect' => url('person')], 201);
+				}
 			}
 		catch (\InvalidArgumentException $e)
 			{
@@ -375,6 +379,7 @@ class PersonController extends Controller
 				$this->json([
 					'error'   => 'validation_error',
 					'message' => $e->getMessage(),
+					'errors'  => $e instanceof \App\Core\ValidationException ? $e->getErrors() : [],
 				], 422);
 				}
 
@@ -384,7 +389,13 @@ class PersonController extends Controller
 			}
 		catch (\Throwable $e)
 			{
-			setFlashMessage('danger', 'Não foi possível cadastrar a pessoa. Verifique os dados e tente novamente.');
+			error_log(sprintf('PersonController::store failed (%s): %s', get_class($e), $e->getMessage()));
+			$message = 'Não foi possível cadastrar a pessoa. Tente novamente. Se o problema persistir, contate o suporte.';
+			if ($this->wantsJson())
+				{
+				$this->json(['error' => 'create_failed', 'message' => $message], 500);
+				}
+			setFlashMessage('danger', $message);
 			$this->redirect('person/create');
 			return;
 			}
