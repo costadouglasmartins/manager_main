@@ -1,8 +1,8 @@
 -- --------------------------------------------------------
 -- Host:                         127.0.0.1
--- Server version:               11.8.6-MariaDB-5ubuntu0.1 from Ubuntu - -- Please help get to 10k stars at https://github.com/MariaDB/Server
+-- Server version:               11.8.6-MariaDB-ubu2404 - mariadb.org binary distribution
 -- Server OS:                    debian-linux-gnu
--- HeidiSQL Version:             12.21.1.1
+-- HeidiSQL Version:             12.22.1.841
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -188,7 +188,7 @@ CREATE TABLE IF NOT EXISTS `crm_activity_statuses` (
   CONSTRAINT `fk_crm_activity_statuses_manager_main_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_activity_statuses: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_activity_statuses: ~5 rows (approximately)
 INSERT INTO `crm_activity_statuses` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `sort_order`, `active`, `is_final`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Pendente', 'pending', 'Atividade criada e ainda não executada.', 'text-bg-warning', 10, 1, 0, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'Em andamento', 'in_progress', 'Atividade iniciada e ainda em execução.', 'text-bg-primary', 20, 1, 0, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -219,7 +219,7 @@ CREATE TABLE IF NOT EXISTS `crm_activity_types` (
   CONSTRAINT `fk_crm_activity_types_manager_main_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_activity_types: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_activity_types: ~8 rows (approximately)
 INSERT INTO `crm_activity_types` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `icon`, `sort_order`, `active`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Ligação', 'phone_call', 'Contato por telefone com o lead, prospect ou cliente.', 'text-bg-primary', 'bi-telephone', 10, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'WhatsApp', 'whatsapp', 'Contato realizado por WhatsApp.', 'text-bg-success', 'bi-whatsapp', 20, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -280,7 +280,7 @@ CREATE TABLE IF NOT EXISTS `crm_loss_reasons` (
   CONSTRAINT `fk_crm_loss_reasons_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_loss_reasons: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_loss_reasons: ~5 rows (approximately)
 INSERT INTO `crm_loss_reasons` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `sort_order`, `active`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Preço', 'preco', 'Cliente considerou o preço incompatível.', 'text-bg-warning', 10, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'Sem orçamento', 'sem_orcamento', 'Cliente não possui orçamento no momento.', 'text-bg-secondary', 20, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -355,7 +355,7 @@ CREATE TABLE IF NOT EXISTS `crm_opportunity_types` (
   CONSTRAINT `fk_crm_opportunity_types_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_opportunity_types: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_opportunity_types: ~4 rows (approximately)
 INSERT INTO `crm_opportunity_types` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `sort_order`, `active`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Venda nova', 'venda_nova', 'Primeira venda para o contato.', 'text-bg-primary', 10, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'Renovação', 'renovacao', 'Renovação de contrato ou compra recorrente.', 'text-bg-success', 20, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -388,7 +388,7 @@ CREATE TABLE IF NOT EXISTS `crm_pipeline_stages` (
   CONSTRAINT `fk_crm_pipeline_stages_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_pipeline_stages: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_pipeline_stages: ~6 rows (approximately)
 INSERT INTO `crm_pipeline_stages` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `default_probability`, `is_won`, `is_lost`, `sort_order`, `active`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Novo', 'novo', 'Oportunidade recém-criada.', 'text-bg-primary', 10, 0, 0, 10, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'Qualificação', 'qualificacao', 'Necessidade, orçamento e prazo em validação.', 'text-bg-info', 25, 0, 0, 20, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -419,7 +419,7 @@ CREATE TABLE IF NOT EXISTS `crm_sources` (
   CONSTRAINT `fk_crm_sources_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_sources: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_sources: ~8 rows (approximately)
 INSERT INTO `crm_sources` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `sort_order`, `active`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Indicação', 'indicacao', 'Contato indicado por cliente, parceiro ou relacionamento.', 'text-bg-success', 10, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'Site', 'site', 'Contato originado pelo site institucional ou landing page.', 'text-bg-primary', 20, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -452,7 +452,7 @@ CREATE TABLE IF NOT EXISTS `crm_statuses` (
   CONSTRAINT `fk_crm_statuses_manager_main_updated_by_user` FOREIGN KEY (`updated_by_user_id`) REFERENCES `manager_main`.`users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.crm_statuses: ~2 rows (approximately)
+-- Dumping data for table manager_0003.crm_statuses: ~8 rows (approximately)
 INSERT INTO `crm_statuses` (`id`, `name`, `slug`, `description`, `bootstrap_class`, `sort_order`, `active`, `created_by_user_id`, `updated_by_user_id`, `created`, `modified`) VALUES
 	(1, 'Lead', 'lead', 'Contato inicial recebido, ainda sem qualificação comercial.', 'text-bg-primary', 10, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, 'Prospect', 'prospect', 'Contato com potencial comercial identificado.', 'text-bg-info', 20, 1, 2, 2, '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
@@ -915,7 +915,7 @@ CREATE TABLE IF NOT EXISTS `product_units` (
   UNIQUE KEY `uq_product_units_code` (`code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.product_units: ~2 rows (approximately)
+-- Dumping data for table manager_0003.product_units: ~7 rows (approximately)
 INSERT INTO `product_units` (`id`, `code`, `name`, `symbol`, `measurement_type`, `factor_to_base`, `decimal_places`, `active`, `created`, `modified`) VALUES
 	(1, 'un', 'Unidade', 'un', 'UNIT', 1.0000000000, 0, 1, '2026-10-14 21:13:36', NULL),
 	(2, 'mm', 'Milímetro', 'mm', 'LENGTH', 0.0010000000, 3, 1, '2026-10-14 21:13:36', NULL),
@@ -1029,17 +1029,15 @@ CREATE TABLE IF NOT EXISTS `schema_versions` (
   `modified` datetime DEFAULT NULL ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_schema_versions_version` (`version`)
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table manager_0003.schema_versions: ~7 rows (approximately)
+-- Dumping data for table manager_0003.schema_versions: ~5 rows (approximately)
 INSERT INTO `schema_versions` (`id`, `version`, `description`, `created`, `modified`) VALUES
 	(1, '0.0.1', 'Initial tenant schema', '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(2, '0.0.2', 'Store products, images and stock module', '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(3, '0.0.3', 'Tasks categories, assignments, executions and comments module', '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
 	(4, '0.0.4', 'Product variations and conditional product attributes', '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
-	(5, '0.0.5', 'Advanced product catalog, generated variations, pricing, imports and variation inventory', '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
-	(6, '0.0.6', 'CRM Module', '2026-10-14 21:13:36', '2026-10-14 21:13:36'),
-	(7, '0.0.7', 'CRM Module - Contacts, Opportunities, Activities and Statuses', '2026-10-14 21:13:36', '2026-10-14 21:13:36');
+	(5, '0.0.5', 'Advanced product catalog, generated variations, pricing, imports and variation inventory', '2026-10-14 21:13:36', '2026-10-14 21:13:36');
 
 -- Dumping structure for table manager_0003.tasks
 CREATE TABLE IF NOT EXISTS `tasks` (
