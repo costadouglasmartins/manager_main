@@ -30,7 +30,7 @@ $zipCodeStateOptionsJson = htmlspecialchars(json_encode($zipCodeStateOptions, JS
             </div>
           </div>
 
-          <form id="zipCodeCrawlerForm" class="row g-3" novalidate>
+          <form id="zipCodeCrawlerForm" class="row g-3">
             <div class="col-12">
               <label class="form-label" for="crawlerProviderMode">Webservice</label>
               <select class="form-select" id="crawlerProviderMode" name="provider_mode">
@@ -42,7 +42,7 @@ $zipCodeStateOptionsJson = htmlspecialchars(json_encode($zipCodeStateOptions, JS
 
             <div class="col-12">
               <label class="form-label" for="crawlerStateAcronym">Estado</label>
-              <select class="form-select" id="crawlerStateAcronym" name="state_acronym" required>
+              <select class="form-select" id="crawlerStateAcronym" name="state_acronym" aria-describedby="crawlerStateRangeSummary" required>
                 <option value="">Selecione o estado</option>
                 <?php foreach ($zipCodeStateOptions as $stateOption): ?>
                   <option value="<?= htmlspecialchars((string) $stateOption['acronym'], ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars((string) $stateOption['name'], ENT_QUOTES, 'UTF-8'); ?> (<?= htmlspecialchars((string) $stateOption['acronym'], ENT_QUOTES, 'UTF-8'); ?>)</option>
@@ -111,6 +111,8 @@ $zipCodeStateOptionsJson = htmlspecialchars(json_encode($zipCodeStateOptions, JS
             <div class="zip-code-crawler-stat-card"><small>Tempo restante</small><strong id="crawlerRemainingTimeText">-</strong></div>
             <div class="zip-code-crawler-stat-card"><small>Status</small><strong id="crawlerStatusText">Aguardando início</strong></div>
           </div>
+
+          <div id="crawlerMessage" role="status"></div>
 
           <div class="border rounded overflow-hidden zip-code-crawler-results d-flex flex-column">
             <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom bg-body-tertiary">
