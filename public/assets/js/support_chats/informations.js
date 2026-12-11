@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let eventSource = null;
   let lastMessageSignature = "";
+  const messageScroller = elements.messages ? window.ManagerChatAudio.createMessageScroller(elements.messages, 140) : null;
 
   function escapeHtml(value) {
     return String(value || "")
@@ -123,14 +124,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return messages.map((message) => `${message.id || ""}:${message.created || ""}`).join("|");
   }
 
-  function shouldStickToBottom() {
-    if (!elements.messages) {
-      return false;
-    }
-
-    return elements.messages.scrollHeight - elements.messages.scrollTop - elements.messages.clientHeight < 140;
-  }
-
   function renderMessages(messages) {
     if (!elements.messages) {
       return;
@@ -141,34 +134,33 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const stickToBottom = shouldStickToBottom() || lastMessageSignature === "";
+    const stickToBottom = lastMessageSignature === "";
     lastMessageSignature = signature;
 
-    if (!messages.length) {
-      elements.messages.innerHTML = '<p class="support-chat-record-empty text-center text-muted py-4 mb-0">Nenhuma mensagem registrada para esta conversa.</p>';
-    } else {
-      elements.messages.innerHTML = messages.map((message) => {
-        const role = String(message.sender_role || "customer");
-        const label = roleLabel(role);
+    messageScroller.render(() => {
+      if (!messages.length) {
+        elements.messages.innerHTML = '<p class="support-chat-record-empty text-center text-muted py-4 mb-0">Nenhuma mensagem registrada para esta conversa.</p>';
+      } else {
+        elements.messages.innerHTML = messages.map((message) => {
+          const role = String(message.sender_role || "customer");
+          const label = roleLabel(role);
 
-        return `
-          <article class="support-chat-record-message is-${escapeHtml(role)}" data-message-id="${Number(message.id || 0)}">
-            <div class="support-chat-record-bubble">
-              <header>
-                <strong>${escapeHtml(message.sender_name || label)}</strong>
-                <span>${escapeHtml(label)}</span>
-              </header>
-              <p>${window.ManagerChatAudio.body(message)}</p>
-              <time>${escapeHtml(formatDate(message.created))}</time>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
+          return `
+            <article class="support-chat-record-message is-${escapeHtml(role)}" data-message-id="${Number(message.id || 0)}">
+              <div class="support-chat-record-bubble">
+                <header>
+                  <strong>${escapeHtml(message.sender_name || label)}</strong>
+                  <span>${escapeHtml(label)}</span>
+                </header>
+                <p>${window.ManagerChatAudio.body(message)}</p>
+                <time>${escapeHtml(formatDate(message.created))}</time>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
 
-    if (stickToBottom) {
-      elements.messages.scrollTop = elements.messages.scrollHeight;
-    }
+    }, stickToBottom);
   }
 
   function renderTyping(users) {

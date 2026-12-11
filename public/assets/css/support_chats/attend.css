@@ -272,11 +272,13 @@
 .support-admin-composer-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
 .support-admin-connection {
+  flex: 1 1 70px;
   font-size: 0.82rem;
 }
 
@@ -295,8 +297,7 @@
 
   .support-admin-chat-header,
   .support-admin-panel-header,
-  .support-admin-actions,
-  .support-admin-composer-actions {
+  .support-admin-actions {
     flex-direction: column;
     align-items: stretch;
   }

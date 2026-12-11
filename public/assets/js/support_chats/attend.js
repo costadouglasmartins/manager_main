@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reopening: false,
   };
 
+  const messageScroller = window.ManagerChatAudio.createMessageScroller(elements.messages);
   const audioRecorder = window.ManagerChatAudio.create({
     form: elements.form,
     context: () => ({ channel: "support", chatId: Number(state.currentChat?.chat?.id || 0),
@@ -272,25 +273,26 @@ document.addEventListener("DOMContentLoaded", () => {
     elements.title.textContent = customerName;
     elements.meta.textContent = `${tenantName} | ${attendantName} | ${statusLabel(chat.status)}`;
 
-    if (!messages.length) {
-      elements.messages.innerHTML = '<div class="support-admin-empty"><p class="text-muted mb-0">Nenhuma mensagem ainda.</p></div>';
-    } else {
-      elements.messages.innerHTML = messages.map((message) => {
-        const isSelf = Number(message.sender_user_id || 0) === bootstrapUserId && message.sender_role === "attendant";
-        const cssClass = isSelf ? "is-self" : "is-other";
+    messageScroller.render(() => {
+      if (!messages.length) {
+        elements.messages.innerHTML = '<div class="support-admin-empty"><p class="text-muted mb-0">Nenhuma mensagem ainda.</p></div>';
+      } else {
+        elements.messages.innerHTML = messages.map((message) => {
+          const isSelf = Number(message.sender_user_id || 0) === bootstrapUserId && message.sender_role === "attendant";
+          const cssClass = isSelf ? "is-self" : "is-other";
 
-        return `
-          <div class="support-admin-message ${cssClass}">
-            <div class="support-admin-message-meta">
-              ${escapeHtml(message.sender_name || message.sender_role)} | ${escapeHtml(formatDate(message.created))}
+          return `
+            <div class="support-admin-message ${cssClass}">
+              <div class="support-admin-message-meta">
+                ${escapeHtml(message.sender_name || message.sender_role)} | ${escapeHtml(formatDate(message.created))}
+              </div>
+              <div class="support-admin-message-bubble">${window.ManagerChatAudio.body(message)}</div>
             </div>
-            <div class="support-admin-message-bubble">${window.ManagerChatAudio.body(message)}</div>
-          </div>
-        `;
-      }).join("");
-    }
+          `;
+        }).join("");
+      }
 
-    elements.messages.scrollTop = elements.messages.scrollHeight;
+    }, true);
     fillAttendants();
     updateActionStates();
   }

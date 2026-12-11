@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="<?= url('assets/css/support_chats/attend.css?v=5'); ?>">
+<link rel="stylesheet" href="<?= url('assets/css/support_chats/attend.css?v=6'); ?>">
 
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
@@ -72,10 +72,12 @@
       </div>
 
       <form id="supportAdminComposer" class="support-admin-composer">
-        <textarea id="supportAdminMessageInput" class="form-control" rows="3" placeholder="Digite a resposta para o cliente..." disabled></textarea>
-        <div class="support-admin-composer-actions">
+        <textarea id="supportAdminMessageInput" class="form-control" rows="3" aria-label="Resposta para o cliente" placeholder="Digite a resposta para o cliente..." disabled></textarea>
+        <div class="support-admin-composer-actions" data-chat-composer-footer>
           <span id="supportAdminConnectionStatus" class="support-admin-connection text-muted">Conectando...</span>
-          <button class="btn btn-primary" id="supportAdminSendButton" type="submit" disabled>Enviar</button>
+          <div class="chat-composer-actions" data-chat-composer-actions>
+            <button class="btn btn-primary" id="supportAdminSendButton" type="submit" disabled>Enviar</button>
+          </div>
         </div>
       </form>
     </div>
@@ -106,4 +108,4 @@
 </div>
 
 <script src="/manager_assets/autocomplete/autocomplete.js?v=4"></script>
-<script src="<?= url('assets/js/support_chats/attend.js?v=8'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/attend.js?v=9'); ?>"></script>

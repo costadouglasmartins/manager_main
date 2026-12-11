@@ -47,7 +47,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
   <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
   <?php if ($supportChatNotificationsEnabled): ?>
     <link rel="stylesheet" href="<?= url('assets/css/support_chats/notifications.css?v=1'); ?>">
-    <link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=1">
+    <link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=4">
   <?php endif; ?>
   <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/images/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/images/favicon-32x32.png">
