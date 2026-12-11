@@ -4,4 +4,6 @@
 /tests/*
 !/tests/person_create_test.php
 !/tests/people_create_submit_test.js
+!/tests/chat_audio_test.php
+!/tests/chat_audio_recorder_test.js
 .DS_Store

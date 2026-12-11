@@ -362,7 +362,7 @@ server {
     }
     location ^~ /manager_assets/fullcalendar/   { location ~* \.js$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/autocomplete/   { location ~* \.js$ { try_files $uri =404; } return 404; }
-    location ^~ /manager_assets/helpers/        { location ~* \.js$ { try_files $uri =404; } return 404; }
+    location ^~ /manager_assets/chat_audio/helpers/ { location ~* \.(?:js|css)$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/masks/          { location ~* \.js$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/richtexteditor/ { location ~* \.js$ { try_files $uri =404; } return 404; }
     location ^~ /manager_assets/viacep/         { location ~* \.js$ { try_files $uri =404; } return 404; }
@@ -751,3 +751,47 @@ Os serviços de provisionamento e exclusão citados nesta seção ficam em `mana
 - Para mudanças em JavaScript, valide o comportamento da tela afetada no navegador quando possível.
 - Atualize versões de cache (`?v={numero}`) ao alterar JS ou CSS específico de view.
 - Prefira verificações manuais focadas no fluxo alterado em vez de testes amplos sem relação com a mudança.
+
+## Mensagens de áudio no chat
+
+O chat interno do Manager e o suporte (cliente e atendente) usam mensagens de
+áudio gravadas. O botão **Gravar áudio** permite parar, ouvir, descartar e enviar
+a gravação. O limite de gravação é de 3 minutos e o arquivo pode ter até 4 MB.
+As mensagens de texto continuam disponíveis. A gravação usa o microfone apenas
+após o clique e depende de HTTPS, com exceção de `localhost`.
+
+Para atualizar um banco existente, aplique uma vez na **base central**:
+
+```sh
+mariadb -u SEU_USUARIO -p manager_main < public/database/migrations/20261211_chat_message_audio.sql
+```
+
+Execute o comando a partir de `manager_main/`. A migração é aditiva e pode ser
+repetida. Os schemas dos tenants não mudam. O dump central já inclui a tabela;
+no Compose, instalações novas também recebem `mariadb-init/10-manager-main.sql`.
+Depois de atualizar os arquivos dos três projetos, reinicie o processo WebSocket
+de suporte (no Compose: `docker compose restart support-chat`).
+
+O PHP precisa de `fileinfo`, `upload_max_filesize` e `post_max_size` superiores
+a 4 MB; o Nginx deve aceitar o arquivo mais o formulário (`client_max_body_size`
+de pelo menos `5m`). A configuração de produção deste guia já usa 100 MB.
+Os formatos são escolhidos entre MP4, WebM e Ogg conforme o navegador.
+
+Os áudios ficam na tabela central `chat_message_audio`, incluída no backup do
+banco, e são servidos por uma rota autenticada com suporte a reprodução e busca
+por intervalo. O cliente só acessa suas conversas e o chat interno exige vínculo
+como participante no tenant ativo. O histórico de suporte permanece disponível
+aos perfis root. Excluir uma conversa remove seus áudios por chave estrangeira.
+Uploads que não viram mensagens expiram em uma hora e são recolhidos nos próximos
+uploads. Repetir um envio com o mesmo token reutiliza a mensagem já persistida.
+
+Validação (sem usar o microfone nem alterar mensagens existentes):
+
+```sh
+node manager_main/tests/chat_audio_recorder_test.js
+docker compose exec -T php php manager_main/tests/chat_audio_test.php
+```
+
+Execute os testes a partir de `src/`. O teste de banco usa tabelas temporárias da
+conexão e cobre os dois canais, texto existente, falha parcial, reenvio e acesso
+permitido/negado em dois tenants.

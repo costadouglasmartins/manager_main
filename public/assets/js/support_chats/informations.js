@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <strong>${escapeHtml(message.sender_name || label)}</strong>
                 <span>${escapeHtml(label)}</span>
               </header>
-              <p>${escapeHtml(message.message_text || "").replace(/\n/g, "<br>")}</p>
+              <p>${window.ManagerChatAudio.body(message)}</p>
               <time>${escapeHtml(formatDate(message.created))}</time>
             </div>
           </article>

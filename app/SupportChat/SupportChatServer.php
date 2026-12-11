@@ -339,8 +339,9 @@ class SupportChatServer
 			$userId = (int) ($claims['user_id'] ?? 0);
 			$userName = (string) ($claims['user_name'] ?? $claims['username'] ?? ('User #' . $userId));
 			$text = trim((string) ($message['message'] ?? ''));
+            $audioToken = (string) ($message['audio_token'] ?? '');
 
-			if ($text === '')
+			if ($text === '' && $audioToken === '')
 				{
 				$this->sendError($clientId, 'Message cannot be empty.');
 				return;
@@ -401,7 +402,7 @@ class SupportChatServer
 				}
 
 			$attendantBeforeMessageUserId = (int) ($chat['attendant_user_id'] ?? 0);
-			$messageRow = $repository->createMessage($chatId, $userId, $role === 'root' ? 'attendant' : 'customer', $userName, $text);
+			$messageRow = $repository->createMessage($chatId, $userId, $role === 'root' ? 'attendant' : 'customer', $userName, $text, $audioToken);
 			$chat = $repository->findChatById($chatId) ?? $chat;
 			SupportChatTypingService::setTyping($chatId, $userId, $role === 'root' ? 'attendant' : 'customer', $userName, false);
 			if ($role === 'customer')
@@ -429,6 +430,11 @@ class SupportChatServer
 			}
 		catch (\Throwable $exception)
 			{
+			if ($exception instanceof \DomainException)
+				{
+				$this->sendError($clientId, $exception->getMessage());
+				return;
+				}
 			$this->handleOperationFailure($clientId, $exception);
 			}
 		}

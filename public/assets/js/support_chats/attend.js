@@ -29,7 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
     input: document.getElementById("supportAdminMessageInput"),
     sendButton: document.getElementById("supportAdminSendButton"),
     closeButton: document.getElementById("supportAdminCloseButton"),
-    call: document.getElementById("supportAdminCall"),
     reopenButton: document.getElementById("supportAdminReopenButton"),
     assignButton: document.getElementById("supportAdminAssignButton"),
     attendantSelect: document.getElementById("supportAdminAttendantSelect"),
@@ -55,6 +54,15 @@ document.addEventListener("DOMContentLoaded", () => {
     openingConversation: false,
     reopening: false,
   };
+
+  const audioRecorder = window.ManagerChatAudio.create({
+    form: elements.form,
+    context: () => ({ channel: "support", chatId: Number(state.currentChat?.chat?.id || 0),
+      key: String(state.currentChat?.chat?.id || 0), writable: Boolean(selectedChatIsOpen()), connected: state.socketAuthenticated }),
+    send: (audioToken, targetChatId) => window.ManagerChatAudio.socketSend(state.socket, {
+      type: "send_message", chat_id: targetChatId, audio_token: audioToken,
+    }),
+  });
 
   function escapeHtml(value) {
     return String(value || "")
@@ -136,14 +144,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateActionStates() {
+    audioRecorder.update();
     const chat = state.currentChat?.chat;
     const hasChat = Boolean(chat);
     const isClosed = !hasChat || chat.status === "closed";
-    const userId = Number(state.bootstrap?.currentUser?.id || 0);
-    const canCall = chat?.status === "open" && userId > 0
-      && Number(chat.attendant_user_id) === userId && Number(chat.customer_user_id) !== userId;
-    elements.call.hidden = !canCall;
-    elements.call.dataset.voiceCallChatId = canCall ? String(chat.id) : "";
 
     elements.closeButton.disabled = !hasChat || isClosed || !state.socketAuthenticated;
     elements.reopenButton.hidden = !hasChat || !isClosed;
@@ -280,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="support-admin-message-meta">
               ${escapeHtml(message.sender_name || message.sender_role)} | ${escapeHtml(formatDate(message.created))}
             </div>
-            <div class="support-admin-message-bubble">${escapeHtml(message.message_text || "")}</div>
+            <div class="support-admin-message-bubble">${window.ManagerChatAudio.body(message)}</div>
           </div>
         `;
       }).join("");

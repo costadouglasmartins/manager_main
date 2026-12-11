@@ -99,7 +99,11 @@ $isActiveChat = in_array($status, ['pending', 'open'], true);
                 <strong><?= htmlspecialchars((string) ($message['sender_name'] ?? $roleLabel), ENT_QUOTES, 'UTF-8'); ?></strong>
                 <span><?= htmlspecialchars($roleLabel, ENT_QUOTES, 'UTF-8'); ?></span>
               </header>
-              <p><?= nl2br(htmlspecialchars((string) ($message['message_text'] ?? ''), ENT_QUOTES, 'UTF-8')); ?></p>
+              <?php if (!empty($message['audio_id'])): ?>
+                <audio class="chat-audio-player" controls preload="none" aria-label="Mensagem de áudio" src="<?= htmlspecialchars(url('chat_audio') . '?id=' . rawurlencode($message['audio_id']), ENT_QUOTES, 'UTF-8'); ?>"></audio>
+              <?php else: ?>
+                <p><?= nl2br(htmlspecialchars((string) ($message['message_text'] ?? ''), ENT_QUOTES, 'UTF-8')); ?></p>
+              <?php endif; ?>
               <time><?= htmlspecialchars(maskDateTimeBr((string) ($message['created'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></time>
             </div>
           </article>
@@ -113,4 +117,4 @@ $isActiveChat = in_array($status, ['pending', 'open'], true);
   </div>
 </section>
 
-<script src="<?= url('assets/js/support_chats/informations.js?v=1'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/informations.js?v=2'); ?>"></script>

@@ -2,7 +2,11 @@
 
 namespace App\SupportChat;
 
+use ManagerShared\ChatAudio\AudioMessage;
+
 use PDO;
+
+require_once (getenv('SHARED_ASSETS_PATH') ?: dirname(ROOT_PATH) . '/manager_assets') . '/chat_audio/AudioMessage.php';
 
 class SupportChatRepository
 	{
@@ -269,13 +273,18 @@ class SupportChatRepository
 	 *
 	 * @return array<string, mixed>
 	 */
-	public function createMessage(int $chatId, int $senderUserId, string $senderRole, string $senderName, string $messageText): array
+	public function createMessage(int $chatId, int $senderUserId, string $senderRole, string $senderName, string $messageText, string $audioToken = ''): array
 		{
 		$chat = $this->findChatById($chatId);
 		if (!$chat)
 			{
 			throw new \RuntimeException('Chat not found.');
 			}
+        if ($audioToken !== '') {
+            return (new AudioMessage($this->db))->publish($audioToken, 'support', $chatId, $senderUserId, (int) $chat['tenant_id'],
+                fn() => $this->createMessage($chatId, $senderUserId, $senderRole, $senderName, 'Mensagem de áudio'));
+        }
+
 		if ((string) ($chat['status'] ?? '') === 'closed')
 			{
 			throw new \RuntimeException('Closed chats cannot receive new messages.');
