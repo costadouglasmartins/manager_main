@@ -174,11 +174,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const names = users.map((user) => user.user_name || roleLabel(user.role)).filter(Boolean);
+    const participants = users.map((user) => ({ ...user, user_name: user.user_name || roleLabel(user.role) }));
     elements.typing.hidden = false;
-    elements.typing.textContent = names.length === 1
-      ? `${names[0]} está digitando`
-      : `${names.join(", ")} estão digitando`;
+    elements.typing.textContent = window.ManagerChatAudio.activityText(participants);
   }
 
   function renderSnapshot(payload) {

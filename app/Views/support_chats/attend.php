@@ -108,4 +108,4 @@
 </div>
 
 <script src="/manager_assets/autocomplete/autocomplete.js?v=4"></script>
-<script src="<?= url('assets/js/support_chats/attend.js?v=9'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/attend.js?v=10'); ?>"></script>

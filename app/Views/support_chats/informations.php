@@ -117,4 +117,4 @@ $isActiveChat = in_array($status, ['pending', 'open'], true);
   </div>
 </section>
 
-<script src="<?= url('assets/js/support_chats/informations.js?v=3'); ?>"></script>
+<script src="<?= url('assets/js/support_chats/informations.js?v=4'); ?>"></script>

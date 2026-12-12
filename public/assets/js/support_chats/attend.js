@@ -48,6 +48,7 @@ document.addEventListener("DOMContentLoaded", () => {
     reconnectDelay: 1200,
     typingTimer: null,
     lastTypingState: false,
+    recordingChatId: null,
     selectedChatId: initialChatId > 0 ? initialChatId : null,
     filterTenantId: null,
     filterCustomerUserId: null,
@@ -55,9 +56,11 @@ document.addEventListener("DOMContentLoaded", () => {
     reopening: false,
   };
 
+  const showActivity = window.ManagerChatAudio.createActivityIndicator(elements.typing);
   const messageScroller = window.ManagerChatAudio.createMessageScroller(elements.messages);
   const audioRecorder = window.ManagerChatAudio.create({
     form: elements.form,
+    onRecordingChange: sendRecording,
     context: () => ({ channel: "support", chatId: Number(state.currentChat?.chat?.id || 0),
       key: String(state.currentChat?.chat?.id || 0), writable: Boolean(selectedChatIsOpen()), connected: state.socketAuthenticated }),
     send: (audioToken, targetChatId) => window.ManagerChatAudio.socketSend(state.socket, {
@@ -423,7 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (payload.type === "typing") {
           if (state.currentChat && state.currentChat.chat && Number(payload.chat_id) === Number(state.currentChat.chat.id)) {
-            elements.typing.textContent = payload.is_typing ? `${payload.user_name || "Cliente"} está digitando...` : "";
+            showActivity(payload.is_typing ? [{ ...payload, user_name: payload.user_name || "Cliente" }] : []);
           }
           return;
         }
@@ -458,7 +461,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function sendRecording(isRecording, captured) {
+    state.recordingChatId = isRecording ? captured.chatId : null;
+    state.lastTypingState = false;
+    sendSocketMessage({
+      type: "typing", chat_id: captured.chatId,
+      is_typing: isRecording, is_recording: isRecording,
+    });
+  }
+
   function sendTyping(isTyping) {
+    if (state.recordingChatId !== null) return;
     if (!selectedChatIsOpen()) {
       return;
     }

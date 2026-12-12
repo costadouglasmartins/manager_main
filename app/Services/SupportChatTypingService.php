@@ -9,14 +9,14 @@ class SupportChatTypingService
 	/**
 	 * Stores or clears the current typing state for one chat participant.
 	 */
-	public static function setTyping(int $chatId, int $userId, string $role, string $userName, bool $isTyping): void
+	public static function setTyping(int $chatId, int $userId, string $role, string $userName, bool $isTyping, bool $isRecording = false): void
 		{
 		if ($chatId <= 0 || $userId <= 0)
 			{
 			return;
 			}
 
-		self::mutate(function (array $data) use ($chatId, $userId, $role, $userName, $isTyping): array {
+		self::mutate(function (array $data) use ($chatId, $userId, $role, $userName, $isTyping, $isRecording): array {
 			$data = self::cleanupExpired($data);
 			$chatKey = (string) $chatId;
 			$userKey = self::typingKey($role, $userId);
@@ -42,6 +42,7 @@ class SupportChatTypingService
 				'role' => self::normalizeRole($role),
 				'user_name' => trim($userName) !== '' ? trim($userName) : ('Usuário #' . $userId),
 				'updated_at' => time(),
+				'is_recording' => $isRecording,
 			];
 
 			return $data;
@@ -82,6 +83,7 @@ class SupportChatTypingService
 				'role' => self::normalizeRole((string) ($typing['role'] ?? '')),
 				'user_name' => (string) ($typing['user_name'] ?? ''),
 				'updated_at' => (int) ($typing['updated_at'] ?? 0),
+				'is_recording' => !empty($typing['is_recording']),
 			];
 			}
 

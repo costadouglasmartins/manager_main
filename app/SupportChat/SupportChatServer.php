@@ -450,6 +450,7 @@ class SupportChatServer
 		$role = (string) ($claims['role'] ?? '');
 		$chatId = (int) ($message['chat_id'] ?? 0);
 		$isTyping = !empty($message['is_typing']);
+		$isRecording = $isTyping && !empty($message['is_recording']);
 
 		if ($chatId <= 0)
 			{
@@ -471,6 +472,7 @@ class SupportChatServer
 			'type' => 'typing',
 			'chat_id' => $chatId,
 			'is_typing' => $isTyping,
+			'is_recording' => $isRecording,
 			'user_name' => (string) ($claims['user_name'] ?? $claims['username'] ?? ''),
 		];
 		SupportChatTypingService::setTyping(
@@ -478,7 +480,8 @@ class SupportChatServer
 			(int) ($claims['user_id'] ?? 0),
 			$role === 'root' ? 'attendant' : 'customer',
 			(string) ($claims['user_name'] ?? $claims['username'] ?? ''),
-			$isTyping
+			$isTyping,
+			$isRecording
 		);
 
 		if ($role === 'root')
