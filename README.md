@@ -654,9 +654,11 @@ Exemplo recomendado para comentários de métodos:
 
 ## Código reutilizável
 
-- Sempre que um código puder ser reutilizado por mais de uma aplicação não o mantenha duplicado ou embutido em uma view.
+- Crie arquivos ou bibliotecas em `manager_assets/` somente quando forem utilizados pelos dois sistemas, `manager` e `manager_main`. Confirme os pontos de uso em ambas as aplicações; a possibilidade de reutilização futura não é suficiente.
+- Código utilizado exclusivamente por um sistema deve permanecer na aplicação correspondente (`manager/` ou `manager_main/`), mesmo que seja reutilizado em várias telas desse sistema.
+- Quando um código for utilizado pelos dois sistemas, centralize-o em `manager_assets/`, evitando duplicação ou implementação embutida em views.
 - Antes de criar uma nova biblioteca, verifique se já existe uma biblioteca em `manager_assets/` que possa ser estendida.
-- Quando for necessária uma nova biblioteca JavaScript reutilizável, crie-a no diretório compartilhado seguindo o padrão `manager_assets/<nome_da_lib>/<nome_da_lib>.js`.
+- Quando for necessária uma nova biblioteca JavaScript utilizada pelos dois sistemas, crie-a no diretório compartilhado seguindo o padrão `manager_assets/<nome_da_lib>/<nome_da_lib>.js`.
 - Mantenha a biblioteca independente dos detalhes de uma tela específica e exponha somente as opções necessárias para que cada tela configure seu comportamento.
 - Nas views de `manager` e `manager_main`, apenas carregue e inicialize a biblioteca compartilhada; mantenha nelas somente o código que for realmente exclusivo daquela tela.
 
@@ -678,7 +680,8 @@ Exemplo recomendado para comentários de métodos:
 ## Regras para SQL
 
 - Use nomes de tabelas em inglês. Em nomes de uma só palavra, use o plural. Em nomes compostos, mantenha a primeira palavra no singular e as restantes no plural, separadas por `_`, como em `product_categories`, `product_images`, `product_stocks_movements` e `financial_operations_payments`.
-- Sempre use prepared statements e placeholders nomeados para valores dinâmicos.
+- Use queries SQL diretas e simples com `PDO::query()` para consultas e `PDO::exec()` para escritas, sem obrigatoriedade de prepared statements ou placeholders.
+- Antes de inserir valores dinâmicos na query, valide e converta números para o tipo esperado e use `PDO::quote()` para textos. Identificadores dinâmicos, como tabelas, colunas e direção de ordenação, devem vir de listas permitidas.
 - Não concatene entradas do usuário diretamente em strings SQL.
 - Use listas explícitas de colunas; evite `SELECT *` em queries usadas por telas ou APIs.
 - Use aliases legíveis em PascalCase representando a tabela/entidade, como `Address`, `Neighborhood`, `City`, `State`.
@@ -690,7 +693,8 @@ Exemplo recomendado para comentários de métodos:
 Exemplo recomendado de formatação SQL:
 
 ```php
-$addressesStmt = $this->db->prepare("SELECT Address.id,
+$personId = (int) $id;
+$addressesStmt = $this->db->query("SELECT Address.id,
                                             Address.zip_code,
                                             Address.street,
                                             Address.number,
@@ -703,9 +707,8 @@ $addressesStmt = $this->db->prepare("SELECT Address.id,
                                      LEFT JOIN neighborhoods AS Neighborhood ON Neighborhood.id = Address.neighborhood_id
                                      LEFT JOIN cities AS City ON City.id = Neighborhood.city_id
                                      LEFT JOIN states AS State ON State.id = City.state_id
-                                     WHERE Address.person_id = :id
+                                     WHERE Address.person_id = {$personId}
                                      ORDER BY Address.id ASC");
-$addressesStmt->execute(['id' => $id]);
 ```
 
 ## Banco de dados e transações
