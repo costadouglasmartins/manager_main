@@ -41,17 +41,17 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
   <script>
     AppTheme.initialize({ storageKey: "theme-manager-main" });
   </script>
-  <link rel="stylesheet" href="/manager_assets/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/manager_assets/bootstrap/images/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/manager_assets/bootstrap/v5.3.8/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/manager_assets/bootstrap/v5.3.8/images/bootstrap-icons.min.css">
   <link rel="stylesheet" href="<?= url('assets/css/main.css?v=14'); ?>">
   <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
   <?php if ($supportChatNotificationsEnabled): ?>
     <link rel="stylesheet" href="<?= url('assets/css/support_chats/notifications.css?v=1'); ?>">
     <link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=4">
   <?php endif; ?>
-  <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/images/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/images/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/manager_assets/bootstrap/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/manager_assets/bootstrap/v5.3.8/images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/manager_assets/bootstrap/v5.3.8/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/manager_assets/bootstrap/v5.3.8/images/favicon-16x16.png">
   <link rel="manifest" href="<?= url('/site.webmanifest'); ?>">
   <title>Manager Main - <?=$title?></title>
 </head>
@@ -61,7 +61,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
     <div class="container-fluid">
       <a class="navbar-brand d-flex align-items-center" href="<?= url('/'); ?>">
         <!--<i class="bi bi-boxes me-2"></i>-->
-        <img src="/manager_assets/bootstrap/images/favicon-32x32.png">
+        <img src="/manager_assets/bootstrap/v5.3.8/images/favicon-32x32.png">
       </a>
 
       <!-- Botão toggle mobile -->
@@ -430,7 +430,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
     </div>
   </main>
   
-  <script src="/manager_assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/manager_assets/bootstrap/v5.3.8/js/bootstrap.bundle.min.js"></script>
   <script src="<?= url('assets/js/menu.js?v=4'); ?>"></script>
   <script src="<?= url('assets/js/main.js?v=3'); ?>"></script>
   <?php if (!empty($_SESSION['manager_main']['user'])): ?>
