@@ -1,0 +1,7 @@
+{
+  "name": "manager/main-push",
+  "license": "proprietary",
+  "description": "Web Push sender for the central Manager panel.",
+  "require": {"php": ">=8.4", "minishlink/web-push": "^10.0"},
+  "config": {"vendor-dir": "app/Push/vendor", "sort-packages": true}
+}

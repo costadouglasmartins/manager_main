@@ -301,6 +301,8 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
                 <a class="dropdown-item submenu-toggle" href="#"><i class="bi bi-tools me-2"></i>Ferramentas</a>
                 <ul class="dropdown-menu">
                   <?php if (authIsRoot()): ?>
+                    <li><a class="dropdown-item" href="<?= url('push_notification'); ?>"><i class="bi bi-bell me-2"></i>Notificações push</a></li>
+                    <li><hr class="dropdown-divider" /></li>
                     <li><a class="dropdown-item" href="<?= url('support_chat'); ?>"><i class="bi bi-chat-dots me-2"></i>Atendimento ao suporte</a></li>
                     <li><hr class="dropdown-divider" /></li>
                   <?php endif; ?>

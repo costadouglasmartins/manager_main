@@ -8,6 +8,8 @@ use App\Models\Tenant;
 use App\Models\User;
 use PDO;
 
+require_once (getenv('SHARED_ASSETS_PATH') ?: dirname(__DIR__,3) . '/manager_assets') . '/push/PushSupport.php';
+
 /**
  * Builds the tenant deletion manifest and executes the destructive cleanup.
  *
@@ -32,6 +34,8 @@ class TenantDeletionService
 		'internal_chats.tenant_id',
 		'logs.tenant_database',
 		'logs.tenant_id',
+		'push_subscriptions.tenant_id',
+		'push_deliveries.tenant_id',
 		'support_chats.tenant_database_number',
 		'support_chats.tenant_id',
 		'tenant_people.tenant_id',
@@ -177,6 +181,7 @@ class TenantDeletionService
 			$tenantModel = new Tenant();
 			$beforeData = $tenantModel->findAllByTenantId($tenantId);
 			$deletableUserIds = $plan['deletable_user_ids'];
+			\ManagerPush\PushSupport::deleteContext($this->db, $tenantId, $deletableUserIds);
 
 			// Tenant-owned conversations and their cascading children.
 			$stmt = $this->db->prepare('DELETE FROM internal_chats WHERE tenant_id = :tenant_id');
@@ -218,6 +223,7 @@ class TenantDeletionService
 					'tenant_people', 'crm_activities', 'crm_opportunities',
 					'tenant_setting_values', 'user_presences', 'tenant_files',
 					'tenant_temporary_files', 'support_chat_typing',
+					'push_subscriptions', 'push_deliveries',
 				],
 				'preserved_tables' => ['cities', 'neighborhoods', 'banks', 'states', 'countries'],
 				'source' => 'tenant_full_deletion',
@@ -679,6 +685,13 @@ class TenantDeletionService
 			$settingRecords[] = $this->record('user_presences', $row['id'], 'Presence #' . $row['id'] . ' - user #' . $row['user_id'] . ' | status: ' . $row['status']);
 			}
 		$this->appendModule($modules, 'manager_main', 'Tenant settings and presence', $settingRecords);
+
+		$pushRecords = [];
+		foreach (\ManagerPush\PushSupport::impact($this->db, $tenantId, $deletableUserIds) as $row)
+			{
+			$pushRecords[] = $this->record($row['table'], $row['id'], 'Push #' . $row['id'] . ' — usuário #' . $row['user_id']);
+			}
+		$this->appendModule($modules, 'manager_main', 'Notificações push', $pushRecords);
 
 		foreach ($plan['tenant_person_references'] as $reference)
 			{

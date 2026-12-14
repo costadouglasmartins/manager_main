@@ -1,5 +1,7 @@
 Estrutura final no servidor:
 
+Notificações push: consulte [instalação, configuração e testes](docs/web-push.md).
+
 ```text
 /var/www/seudominio.com.br/public/
   manager_assets/   (vendor/, bootstrap/, fullcalendar/, autocomplete/, ...)

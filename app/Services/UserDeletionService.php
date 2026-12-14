@@ -7,6 +7,8 @@ use App\Models\Person;
 use App\Models\User;
 use PDO;
 
+require_once (getenv('SHARED_ASSETS_PATH') ?: dirname(__DIR__,3) . '/manager_assets') . '/push/PushSupport.php';
+
 /**
  * Builds a row-by-row user deletion manifest and removes the user aggregate.
  *
@@ -90,6 +92,7 @@ class UserDeletionService
 				}
 
 			$central = $plan['central'];
+			\ManagerPush\PushSupport::deleteContext($this->db, null, [$userId]);
 			$this->deleteIds('manager_main', 'tenant_people', $central['tenant_person_ids']);
 
 			$this->deleteIds('manager_main', 'internal_chat_messages', $central['internal_message_ids']);
@@ -254,6 +257,12 @@ class UserDeletionService
 	private function centralPlan(int $userId, array $user): array
 		{
 		$modules = [];
+		$pushRecords = [];
+		foreach (\ManagerPush\PushSupport::impact($this->db, null, [$userId]) as $row)
+			{
+			$pushRecords[] = $this->record($row['table'], $row['id'], 'Push #' . $row['id'] . ' — tenant #' . $row['tenant_id']);
+			}
+		$this->appendModule($modules, 'manager_main', 'Notificações push', $pushRecords);
 
 		$internalChats = $this->queryRows(
 			"SELECT Chat.*
