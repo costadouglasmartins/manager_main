@@ -1,7 +1,0 @@
-# Run from src with: docker compose -f ../compose.yaml -f manager_main/deploy/push.compose.yaml up -d push-worker
-services:
-  push-worker:
-    extends:
-      file: compose.yaml
-      service: php
-    command: ["php", "manager_main/bin/push-worker.php", "--loop"]
