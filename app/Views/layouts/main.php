@@ -44,7 +44,7 @@ $currentPresenceStatus = (string) ($userPresence['status'] ?? 'offline');
   <link rel="stylesheet" href="/manager_assets/bootstrap/v5.3.8/css/bootstrap.min.css">
   <link rel="stylesheet" href="/manager_assets/bootstrap/v5.3.8/images/bootstrap-icons.min.css">
   <link rel="stylesheet" href="<?= url('assets/css/main.css?v=14'); ?>">
-  <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=6'); ?>">
+  <link rel="stylesheet" href="<?= url('assets/css/menu.css?v=7'); ?>">
   <?php if ($supportChatNotificationsEnabled): ?>
     <link rel="stylesheet" href="<?= url('assets/css/support_chats/notifications.css?v=1'); ?>">
     <link rel="stylesheet" href="/manager_assets/chat_audio/helpers/chat-audio.css?v=4">
