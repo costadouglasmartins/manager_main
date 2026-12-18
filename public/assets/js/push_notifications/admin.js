@@ -59,6 +59,11 @@
   function previewMessage() {
     byId('pushPreviewTitle').textContent = compose.elements.title.value || 'Título da notificação';
     byId('pushPreviewBody').textContent = compose.elements.body.value || 'Sua mensagem aparecerá aqui.';
+    [['pushTitleCount', compose.elements.title], ['pushBodyCount', compose.elements.body]].forEach(([id, field]) => {
+      const counter = byId(id); if (!counter) return;
+      counter.textContent = `${field.value.length}/${field.maxLength}`;
+      counter.classList.toggle('is-near-limit', field.value.length >= field.maxLength * 0.9);
+    });
   }
   async function save() {
     const data = Object.fromEntries(new FormData(compose));
@@ -128,5 +133,5 @@
   byId('pushRefresh').addEventListener('click', loadHistory);
   byId('pushHistoryPrev').addEventListener('click', () => { historyPage = Math.max(1, historyPage - 1); loadHistory(); });
   byId('pushHistoryNext').addEventListener('click', () => { historyPage++; loadHistory(); });
-  loadAudience(); loadHistory();
+  previewMessage(); loadAudience(); loadHistory();
 })();
